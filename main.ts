@@ -1,18 +1,19 @@
-import{readdirSync,readFileSync,writeFileSync}from'node:fs';
-const f=readdirSync('/input')[0];
-const buf=readFileSync('/input/'+f);
-const out=[];
-let start=0;
-for(let i=0;i<=buf.length;i++){
-  if(i===buf.length||buf[i]===10){
-    if(i>start){
-      const line=buf.subarray(start,i);
-      try{
-        const v=JSON.parse(line.toString('utf8'));
-        if(v!==null&&typeof v==='object'&&!Array.isArray(v))out.push(line,Buffer.from('\n'));
-      }catch{}
-    }
-    start=i+1;
+import{readdirSync as ls,readFileSync as rd,writeFileSync as wr}from'node:fs';
+const name=ls('/input')[0];
+const raw=rd('/input/'+name);
+const kept=[];
+let pos=0;
+while(pos<raw.length){
+  const nl=raw.indexOf(10,pos);
+  const end=nl<0?raw.length:nl;
+  if(end>pos){
+    const slice=raw.subarray(pos,end);
+    try{
+      const val=JSON.parse(slice.toString('utf8'));
+      if(val&&typeof val==='object'&&!Array.isArray(val))kept.push(slice,Buffer.from([10]));
+    }catch{/* skip */}
   }
+  if(nl<0)break;
+  pos=nl+1;
 }
-writeFileSync('/output/'+f.replace(/\.in$/,'.out'),Buffer.concat(out));
+wr('/output/'+name.replace(/\.in$/,'.out'),Buffer.concat(kept));
